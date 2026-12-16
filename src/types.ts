@@ -110,6 +110,11 @@ export interface CreativeBrief {
   comparison: ComparisonConfig;
   benefits: BenefitItem[];
   founderNote?: FounderNoteConfig;
+  /**
+   * Optional canonical source facts (e.g. from a product spec or pricing sheet).
+   * When provided, the QA linter verifies every number in ad copy is grounded here.
+   */
+  sourceFacts?: string[];
 }
 
 export type AngleFramework =

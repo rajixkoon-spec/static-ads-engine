@@ -2,6 +2,7 @@ export * from './types.js';
 export * from './ratios.js';
 export * from './schema.js';
 export * from './qa/contrast.js';
+export * from './qa/number-grounding.js';
 export * from './qa/linter.js';
 export * from './angles/matrix.js';
 export * from './templates/types.js';

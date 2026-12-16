@@ -1,4 +1,9 @@
 import { contrastRatio } from './contrast.js';
+import {
+  collectBriefAdCopyText,
+  extractNumericClaims,
+  verifyNumbersAgainstSource,
+} from './number-grounding.js';
 import type { CreativeBrief, QaCheckResult, QaReport } from '../types.js';
 
 const STRONG_CTA_VERBS = [
@@ -271,6 +276,67 @@ export function lintBrief(brief: CreativeBrief): QaReport {
       recommendation: 'Use 4 or 5 high-contrast comparison rows.',
       metric: `${rowCount} rows`,
     });
+  }
+
+  // 11. Number-grounding check (catches hallucinated prices, discounts, and unverified metrics)
+  if (brief.sourceFacts && brief.sourceFacts.length > 0) {
+    const canonicalSource = [
+      ...brief.sourceFacts,
+      brief.product.price ?? '',
+      brief.proof.rating ? `${brief.proof.rating.score} ${brief.proof.rating.count}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const grounding = verifyNumbersAgainstSource(canonicalSource, collectBriefAdCopyText(brief));
+    if (grounding.grounded) {
+      checks.push({
+        ruleId: 'proof.grounded-numbers',
+        category: 'proof',
+        severity: 'pass',
+        message: `All ${grounding.totalAdClaims} numeric claim(s) in ad copy are grounded in sourceFacts.`,
+        metric: `${grounding.matchedClaims.length}/${grounding.totalAdClaims} grounded`,
+      });
+    } else {
+      const uniqueUngrounded = Array.from(new Set(grounding.ungroundedClaims.map((c) => c.raw)));
+      checks.push({
+        ruleId: 'proof.grounded-numbers',
+        category: 'proof',
+        severity: 'fail',
+        message: `Found ungrounded number(s) not present in sourceFacts: ${uniqueUngrounded.join(', ')}.`,
+        recommendation:
+          'Remove hallucinated prices/stats from ad copy or add verified source data to brief.sourceFacts.',
+        metric: `${uniqueUngrounded.length} ungrounded`,
+      });
+    }
+  } else if (brief.product.price) {
+    // Even without sourceFacts, verify currency claims in offer/headline match product.price
+    const priceClaims = extractNumericClaims(brief.product.price).filter(
+      (c) => c.kind === 'currency',
+    );
+    const offerCopy = [
+      brief.offer.headline,
+      brief.offer.badge ?? '',
+      brief.offer.cta,
+      brief.offer.guarantee ?? '',
+      brief.product.oneLiner,
+    ].join('\n');
+    const currencyInOffer = extractNumericClaims(offerCopy).filter((c) => c.kind === 'currency');
+    const mismatchedPrices = currencyInOffer.filter(
+      (c) => !priceClaims.some((p) => p.value === c.value && p.currencySymbol === c.currencySymbol),
+    );
+
+    if (mismatchedPrices.length > 0) {
+      const bad = Array.from(new Set(mismatchedPrices.map((c) => c.raw)));
+      checks.push({
+        ruleId: 'proof.grounded-numbers',
+        category: 'proof',
+        severity: 'fail',
+        message: `Offer copy mentions price(s) ${bad.join(', ')} that do not match product.price (${brief.product.price}).`,
+        recommendation: 'Align offer pricing with product.price or declare approved pricing in sourceFacts.',
+        metric: `${bad.length} mismatched`,
+      });
+    }
   }
 
   const summary = {

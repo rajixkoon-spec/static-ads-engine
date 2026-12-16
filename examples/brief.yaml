@@ -67,7 +67,7 @@ benefits:
   - title: Platform Safe Zones
     detail: Pads headlines and CTAs away from Reels, Stories, and TikTok overlay buttons automatically.
   - title: Conversion QA Linter
-    detail: Audits WCAG contrast, hook brevity, CTA strength, and proof before you spend $1.
+    detail: Audits WCAG contrast, hook brevity, CTA strength, and grounded numbers before launch.
   - title: CLI & Claude MCP
     detail: Automate ad batches from your terminal, CI/CD, or directly inside Claude Code.
 
@@ -79,3 +79,10 @@ founderNote:
     - Teams knew which direct-response angles to test, yet resizing layouts and fixing unreadable mobile text burned 10+ hours every week.
     - So we open-sourced a deterministic engine that turns one brief into a full, QA-verified ad batch in under a minute.
   signature: "— Alex, Creator of PulseKit"
+
+sourceFacts:
+  - "Pricing: $49/mo with a free 14-day trial"
+  - "Generates 18 static ads across 6 proven DR frameworks in 60 seconds (1:1, 4:5, 9:16)"
+  - "Rated 4.9/5 by 1,200+ marketers; 3.4x faster creative testing velocity"
+  - "Case study: turnaround cut from 4 days to 15 minutes and Meta CPA dropped 28%"
+  - "Manual workflow baseline: waiting 3-5 business days for 1-2 layouts or 3 hooks, burning 10+ hours/week"

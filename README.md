@@ -23,7 +23,7 @@ Most paid social accounts aren't bottlenecked by ad bidding — they're bottlene
 `static-ads-engine` treats direct-response static ads like deterministic code:
 
 1. **Structured Creative Brief (`brief.yaml`)** — Brand tokens, ICP, pain point, offer, proof, comparison rows, and benefits validated with Zod.
-2. **Conversion QA Linter (`static-ads lint`)** — Scores your brief `0–100` against WCAG 2.1 contrast ratios, 3-second mobile hook brevity, action-verb CTAs, quantified proof, and risk reversal.
+2. **Conversion QA Linter (`static-ads lint`)** — Scores your brief `0–100` against WCAG 2.1 contrast ratios, 3-second mobile hook brevity, action-verb CTAs, quantified proof, risk reversal, and **number-grounding** (catches LLM-hallucinated prices, discounts, and unverified stats).
 3. **Creative Testing Matrix (`static-ads matrix`)** — Generates structured TOF / MOF / BOF hypotheses across 6 battle-tested direct-response frameworks.
 4. **Deterministic Multi-Ratio Renderer (`static-ads render`)** — Uses Satori + Resvg to output crisp `1080×1080`, `1080×1350`, and `1080×1920` PNGs with **Meta, Instagram, and TikTok safe zones** built into every layout.
 5. **Claude MCP Server (`static-ads-mcp`)** — Expose linting, matrix generation, and batch rendering directly inside Claude Code and Claude Desktop.
@@ -68,6 +68,14 @@ npx static-ads lint brief.yaml
 npx static-ads lint brief.yaml --strict
 ```
 
+### 3b. Check Candidate Ad Copy for Hallucinated Numbers
+
+Catch made-up prices (`$19` vs `$49`), fake discounts (`50% OFF`), or unverified stats before rendering (suggested by [@agshinrajabov](https://x.com/agshinrajabov)):
+
+```bash
+npx static-ads check-numbers brief.yaml --text 'Start for $49/mo — 14-day free trial, rated 4.9/5 by 1.2k marketers'
+```
+
 ### 4. Inspect Your Creative Testing Matrix
 
 ```bash
@@ -106,6 +114,7 @@ Add `static-ads-mcp` to your Claude Code or Claude Desktop MCP config:
 Available MCP tools:
 - `list_ad_templates`
 - `lint_ad_brief`
+- `verify_ad_numbers`
 - `generate_creative_matrix`
 - `render_static_ads`
 

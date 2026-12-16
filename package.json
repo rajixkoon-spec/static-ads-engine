@@ -1,6 +1,6 @@
 {
   "name": "static-ads-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source programmatic engine, conversion QA linter, and MCP server for generating high-converting static ads (1:1, 4:5, 9:16) from a single YAML/JSON creative brief.",
   "type": "module",
   "main": "./dist/index.js",

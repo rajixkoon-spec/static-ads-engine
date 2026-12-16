@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { generateCreativeMatrix } from './angles/matrix.js';
 import { lintBrief } from './qa/linter.js';
+import { verifyAdNumbersAgainstBrief } from './qa/number-grounding.js';
 import { parseRatiosArg } from './ratios.js';
 import { renderBatch } from './renderer/render.js';
 import { loadBriefFromFile, parseBriefContent } from './schema.js';
@@ -12,7 +13,7 @@ import { listTemplates, parseTemplatesArg } from './templates/registry.js';
 
 const server = new McpServer({
   name: 'static-ads-engine',
-  version: '0.1.0',
+  version: '0.1.1',
 });
 
 server.tool(
@@ -52,6 +53,32 @@ server.tool(
     }
 
     const report = lintBrief(brief);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'verify_ad_numbers',
+  'Verify that every number (prices, discounts, metrics, ratings) in generated ad copy is grounded in the source brief to prevent hallucinations.',
+  {
+    briefPath: z.string().optional().describe('Path to a brief.yaml or brief.json file'),
+    briefYaml: z.string().optional().describe('Inline YAML content of the creative brief'),
+    adCopy: z.string().describe('Generated ad copy, hook, or variant text to check for ungrounded numbers'),
+  },
+  async ({ briefPath, briefYaml, adCopy }) => {
+    const brief = briefPath
+      ? await loadBriefFromFile(resolve(briefPath))
+      : briefYaml
+        ? parseBriefContent(briefYaml, 'yaml')
+        : null;
+
+    if (!brief) {
+      throw new Error('Provide either briefPath or briefYaml.');
+    }
+
+    const report = verifyAdNumbersAgainstBrief(brief, adCopy);
     return {
       content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
     };

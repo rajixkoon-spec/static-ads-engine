@@ -90,6 +90,7 @@ export const CreativeBriefSchema = z.object({
       signature: z.string().min(2),
     })
     .optional(),
+  sourceFacts: z.array(z.string().min(1)).optional(),
 });
 
 export function parseBriefContent(raw: string, format: 'yaml' | 'json' = 'yaml'): CreativeBrief {

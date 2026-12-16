@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Command } from 'commander';
 import { generateCreativeMatrix } from './angles/matrix.js';
 import { lintBrief } from './qa/linter.js';
+import { verifyAdNumbersAgainstBrief } from './qa/number-grounding.js';
 import { parseRatiosArg } from './ratios.js';
 import { renderBatch } from './renderer/render.js';
 import { loadBriefFromFile } from './schema.js';
@@ -97,7 +98,7 @@ const program = new Command();
 program
   .name('static-ads')
   .description('Programmatic static ads engine, conversion QA linter, and batch PNG renderer')
-  .version('0.1.0');
+  .version('0.1.1');
 
 program
   .command('init')
@@ -171,6 +172,49 @@ program
       process.exitCode = 1;
     }
   });
+
+program
+  .command('check-numbers <briefPath>')
+  .description('Verify every number in candidate ad copy is grounded in the source brief (catches hallucinated prices/stats)')
+  .option('--text <copy>', 'Candidate ad copy string to verify against the brief')
+  .option('--file <copyPath>', 'Path to a text/JSON file containing candidate ad copy to verify')
+  .option('--json', 'Output report as JSON')
+  .action(
+    async (
+      briefPath: string,
+      opts: { text?: string; file?: string; json?: boolean },
+    ) => {
+      const brief = await loadBriefFromFile(resolve(briefPath));
+      const adCopy = opts.text
+        ? opts.text
+        : opts.file
+          ? await readFile(resolve(opts.file), 'utf-8')
+          : null;
+
+      if (!adCopy) {
+        throw new Error('Provide either --text "<ad copy>" or --file <path>.');
+      }
+
+      const report = verifyAdNumbersAgainstBrief(brief, adCopy);
+
+      if (opts.json) {
+        console.log(JSON.stringify(report, null, 2));
+      } else if (report.grounded) {
+        console.log(
+          `\n[PASS] All ${report.totalAdClaims} numeric claim(s) in ad copy are grounded in ${brief.id}.\n`,
+        );
+      } else {
+        const ungrounded = Array.from(new Set(report.ungroundedClaims.map((c) => c.raw)));
+        console.log(
+          `\n[FAIL] Found ${ungrounded.length} ungrounded number(s) not in ${brief.id}: ${ungrounded.join(', ')}\n`,
+        );
+      }
+
+      if (!report.grounded) {
+        process.exitCode = 1;
+      }
+    },
+  );
 
 program
   .command('matrix <briefPath>')
