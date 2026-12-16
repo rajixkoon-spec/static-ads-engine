@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+import { resolve } from 'node:path';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+import { generateCreativeMatrix } from './angles/matrix.js';
+import { lintBrief } from './qa/linter.js';
+import { parseRatiosArg } from './ratios.js';
+import { renderBatch } from './renderer/render.js';
+import { loadBriefFromFile, parseBriefContent } from './schema.js';
+import { listTemplates, parseTemplatesArg } from './templates/registry.js';
+
+const server = new McpServer({
+  name: 'static-ads-engine',
+  version: '0.1.0',
+});
+
+server.tool(
+  'list_ad_templates',
+  'List all registered direct-response static ad templates and their best funnel stages.',
+  {},
+  async () => {
+    const templates = listTemplates().map(({ id, name, funnelStage, bestFor, description }) => ({
+      id,
+      name,
+      funnelStage,
+      bestFor,
+      description,
+    }));
+    return {
+      content: [{ type: 'text', text: JSON.stringify(templates, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'lint_ad_brief',
+  'Run the Conversion Readiness QA linter (WCAG contrast, hook brevity, CTA strength, proof) on a YAML/JSON brief.',
+  {
+    briefPath: z.string().optional().describe('Absolute or relative path to a brief.yaml or brief.json file'),
+    briefYaml: z.string().optional().describe('Inline YAML content of the creative brief'),
+  },
+  async ({ briefPath, briefYaml }) => {
+    const brief = briefPath
+      ? await loadBriefFromFile(resolve(briefPath))
+      : briefYaml
+        ? parseBriefContent(briefYaml, 'yaml')
+        : null;
+
+    if (!brief) {
+      throw new Error('Provide either briefPath or briefYaml.');
+    }
+
+    const report = lintBrief(brief);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'generate_creative_matrix',
+  'Generate a multi-angle direct-response testing matrix (TOF/MOF/BOF hypotheses + hooks) from a creative brief.',
+  {
+    briefPath: z.string().optional().describe('Path to a brief.yaml or brief.json file'),
+    briefYaml: z.string().optional().describe('Inline YAML content of the creative brief'),
+    templates: z.string().optional().describe('Comma-separated template IDs or "all"'),
+  },
+  async ({ briefPath, briefYaml, templates }) => {
+    const brief = briefPath
+      ? await loadBriefFromFile(resolve(briefPath))
+      : briefYaml
+        ? parseBriefContent(briefYaml, 'yaml')
+        : null;
+
+    if (!brief) {
+      throw new Error('Provide either briefPath or briefYaml.');
+    }
+
+    const selected = parseTemplatesArg(templates);
+    const matrix = generateCreativeMatrix(brief, selected);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(matrix, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'render_static_ads',
+  'Render QA-checked static ads to crisp PNG files across 1:1, 4:5, and 9:16 aspect ratios.',
+  {
+    briefPath: z.string().optional().describe('Path to a brief.yaml or brief.json file'),
+    briefYaml: z.string().optional().describe('Inline YAML content of the creative brief'),
+    outDir: z.string().describe('Output directory where PNG assets and manifest.json will be written'),
+    ratios: z.string().optional().describe('Comma-separated ratios (1:1,4:5,9:16) or "all"'),
+    templates: z.string().optional().describe('Comma-separated template IDs or "all"'),
+  },
+  async ({ briefPath, briefYaml, outDir, ratios, templates }) => {
+    const brief = briefPath
+      ? await loadBriefFromFile(resolve(briefPath))
+      : briefYaml
+        ? parseBriefContent(briefYaml, 'yaml')
+        : null;
+
+    if (!brief) {
+      throw new Error('Provide either briefPath or briefYaml.');
+    }
+
+    const result = await renderBatch(brief, {
+      outDir: resolve(outDir),
+      ratios: parseRatiosArg(ratios),
+      templates: parseTemplatesArg(templates),
+    });
+
+    return {
+      content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+    };
+  },
+);
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((err: unknown) => {
+  console.error('MCP server failed:', err);
+  process.exit(1);
+});

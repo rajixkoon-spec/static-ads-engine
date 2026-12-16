@@ -1,0 +1,70 @@
+{
+  "name": "static-ads-engine",
+  "version": "0.1.0",
+  "description": "Open-source programmatic engine, conversion QA linter, and MCP server for generating high-converting static ads (1:1, 4:5, 9:16) from a single YAML/JSON creative brief.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "static-ads": "./dist/cli.js",
+    "static-ads-mcp": "./dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev:cli": "tsx src/cli.ts",
+    "dev:mcp": "tsx src/mcp.ts",
+    "render:example": "npm run build && node dist/cli.js render examples/brief.yaml --out ./output/example"
+  },
+  "keywords": [
+    "static-ads",
+    "performance-marketing",
+    "creative-automation",
+    "meta-ads",
+    "satori",
+    "mcp-server",
+    "claude",
+    "ad-templates",
+    "direct-response"
+  ],
+  "homepage": "https://github.com/rajixkoon-spec/static-ads-engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajixkoon-spec/static-ads-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rajixkoon-spec/static-ads-engine/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "commander": "^13.1.0",
+    "satori": "^0.12.2",
+    "yaml": "^2.7.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}

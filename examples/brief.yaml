@@ -1,0 +1,81 @@
+id: pulsekit-q4-launch
+brand:
+  name: PulseKit
+  tagline: High-converting static ads in 60 seconds
+  colors:
+    background: "#0B1020"
+    surface: "#151E38"
+    text: "#F8FAFC"
+    mutedText: "#94A3B8"
+    primary: "#6366F1"
+    accent: "#22C55E"
+    ctaBackground: "#22C55E"
+    ctaText: "#052E16"
+
+product:
+  name: PulseKit
+  category: Performance Creative Engine
+  oneLiner: Turn one structured brief into 18 QA-verified static ads across Meta, Instagram, and TikTok.
+  price: "$49/mo"
+
+audience:
+  icp: Growth & Performance Teams
+  primaryPain: Waiting 5 days for a designer just to test 3 static ad hooks on paid social
+  desiredOutcome: Ship 18 direct-response ad variations in 60 seconds with safe-zone & contrast QA built in
+
+offer:
+  headline: Ship 18 High-Converting Static Ads in 60 Seconds
+  badge: "FREE 14-DAY TRIAL"
+  cta: Start Free Trial
+  guarantee: No credit card required • Cancel anytime
+
+proof:
+  headlineMetric:
+    value: "3.4x"
+    label: faster creative testing velocity
+  rating:
+    score: 4.9
+    count: "1,200+ marketers"
+  testimonial:
+    quote: We cut static ad turnaround from 4 days to 15 minutes and dropped Meta CPA by 28% in two weeks.
+    author: Maya Chen
+    role: Head of Growth, Northstar DTC
+  trustBadges:
+    - Safe-Zone Verified
+    - WCAG Contrast Checked
+    - 1:1, 4:5 & 9:16 Ready
+
+comparison:
+  competitorLabel: Manual Design Workflow
+  rows:
+    - feature: Turnaround Time
+      us: 60 seconds
+      them: 3–5 business days
+    - feature: Multi-Ratio Export
+      us: 1:1, 4:5 & 9:16 auto
+      them: Manual resizing
+    - feature: Conversion QA
+      us: Contrast & copy linter
+      them: Guesswork
+    - feature: Creative Matrix
+      us: 6 proven DR frameworks
+      them: 1–2 ad-hoc layouts
+
+benefits:
+  - title: 6 Proven DR Frameworks
+    detail: Us vs. Them, Social Proof, PAS Hook, Stat Shock, Feature Callout, and Native Founder Note.
+  - title: Platform Safe Zones
+    detail: Pads headlines and CTAs away from Reels, Stories, and TikTok overlay buttons automatically.
+  - title: Conversion QA Linter
+    detail: Audits WCAG contrast, hook brevity, CTA strength, and proof before you spend $1.
+  - title: CLI & Claude MCP
+    detail: Automate ad batches from your terminal, CI/CD, or directly inside Claude Code.
+
+founderNote:
+  dateLabel: Pinned Note • From the founder
+  title: Why we stopped designing static ads by hand
+  paragraphs:
+    - Every winning paid social account we audited had the exact same bottleneck — not media buying, but creative testing speed.
+    - Teams knew which direct-response angles to test, yet resizing layouts and fixing unreadable mobile text burned 10+ hours every week.
+    - So we open-sourced a deterministic engine that turns one brief into a full, QA-verified ad batch in under a minute.
+  signature: "— Alex, Creator of PulseKit"
