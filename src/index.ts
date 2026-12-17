@@ -8,3 +8,4 @@ export * from './angles/matrix.js';
 export * from './templates/types.js';
 export * from './templates/registry.js';
 export * from './renderer/render.js';
+export * from './renderer/editorial.js';

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { resolve } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -7,13 +8,14 @@ import { generateCreativeMatrix } from './angles/matrix.js';
 import { lintBrief } from './qa/linter.js';
 import { verifyAdNumbersAgainstBrief } from './qa/number-grounding.js';
 import { parseRatiosArg } from './ratios.js';
+import { renderEditorialAd, type EditorialAdInput } from './renderer/editorial.js';
 import { renderBatch } from './renderer/render.js';
 import { loadBriefFromFile, parseBriefContent } from './schema.js';
 import { listTemplates, parseTemplatesArg } from './templates/registry.js';
 
 const server = new McpServer({
   name: 'static-ads-engine',
-  version: '0.1.1',
+  version: '0.2.0',
 });
 
 server.tool(
@@ -141,6 +143,43 @@ server.tool(
 
     return {
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'render_editorial_ad',
+  'Render a photo-backed editorial or stepped-UGC static ad PNG (ingredient-bed-hero, ingredient-stack, native-ugc-stepped, minimal-hand-editorial, watercolor-reverse-hook, dark-luxury-spotlight).',
+  {
+    specJson: z
+      .string()
+      .describe('JSON string matching EditorialAdInput (skeleton, canvas, heroImagePath, copy fields)'),
+    outPath: z.string().describe('Output PNG file path'),
+  },
+  async ({ specJson, outPath }) => {
+    const spec = JSON.parse(specJson) as EditorialAdInput;
+    const { png } = await renderEditorialAd(spec);
+    const absOut = resolve(outPath);
+    await mkdir(dirname(absOut), { recursive: true });
+    await writeFile(absOut, png);
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              skeleton: spec.skeleton,
+              width: spec.canvas.width,
+              height: spec.canvas.height,
+              filePath: absOut,
+              bytes: png.byteLength,
+            },
+            null,
+            2,
+          ),
+        },
+      ],
     };
   },
 );

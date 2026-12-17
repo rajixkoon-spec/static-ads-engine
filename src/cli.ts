@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import { Command } from 'commander';
+import YAML from 'yaml';
 import { generateCreativeMatrix } from './angles/matrix.js';
 import { lintBrief } from './qa/linter.js';
 import { verifyAdNumbersAgainstBrief } from './qa/number-grounding.js';
 import { parseRatiosArg } from './ratios.js';
+import { renderEditorialAd, type EditorialAdInput } from './renderer/editorial.js';
 import { renderBatch } from './renderer/render.js';
 import { loadBriefFromFile } from './schema.js';
 import { listTemplates, parseTemplatesArg } from './templates/registry.js';
@@ -98,7 +100,7 @@ const program = new Command();
 program
   .name('static-ads')
   .description('Programmatic static ads engine, conversion QA linter, and batch PNG renderer')
-  .version('0.1.1');
+  .version('0.2.0');
 
 program
   .command('init')
@@ -283,6 +285,48 @@ program
       console.log('');
     },
   );
+
+function resolveSpecPath(baseDir: string, target: string): string {
+  return isAbsolute(target) ? target : resolve(baseDir, target);
+}
+
+program
+  .command('editorial <specPath>')
+  .description(
+    'Render a photo-backed editorial or stepped-UGC static ad (PNG) from a YAML/JSON spec',
+  )
+  .requiredOption('-o, --out <pngPath>', 'Output PNG file path')
+  .option('--svg', 'Also save raw SVG alongside the PNG', false)
+  .action(async (specPath: string, opts: { out: string; svg: boolean }) => {
+    const absSpec = resolve(specPath);
+    const baseDir = dirname(absSpec);
+    const raw = await readFile(absSpec, 'utf-8');
+    const spec = (absSpec.endsWith('.json') ? JSON.parse(raw) : YAML.parse(raw)) as EditorialAdInput;
+
+    // Resolve relative image paths against the spec file directory
+    if (spec.skeleton === 'ingredient-stack') {
+      spec.bottomHeroImagePath = resolveSpecPath(baseDir, spec.bottomHeroImagePath);
+      spec.rows = spec.rows.map((r) => ({
+        ...r,
+        imagePath: resolveSpecPath(baseDir, r.imagePath),
+      }));
+    } else {
+      spec.heroImagePath = resolveSpecPath(baseDir, spec.heroImagePath);
+    }
+
+    const { png, svg } = await renderEditorialAd(spec);
+    const absOut = resolve(opts.out);
+    await mkdir(dirname(absOut), { recursive: true });
+    await writeFile(absOut, png);
+
+    if (opts.svg) {
+      await writeFile(absOut.replace(/\.png$/i, '.svg'), svg, 'utf-8');
+    }
+
+    console.log(
+      `\nRendered editorial ad (${spec.skeleton}) -> ${absOut} (${spec.canvas.width}x${spec.canvas.height})\n`,
+    );
+  });
 
 program.parseAsync(process.argv).catch((err: unknown) => {
   const message = err instanceof Error ? err.message : String(err);

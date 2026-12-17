@@ -26,7 +26,8 @@ Most paid social accounts aren't bottlenecked by ad bidding — they're bottlene
 2. **Conversion QA Linter (`static-ads lint`)** — Scores your brief `0–100` against WCAG 2.1 contrast ratios, 3-second mobile hook brevity, action-verb CTAs, quantified proof, risk reversal, and **number-grounding** (catches LLM-hallucinated prices, discounts, and unverified stats).
 3. **Creative Testing Matrix (`static-ads matrix`)** — Generates structured TOF / MOF / BOF hypotheses across 6 battle-tested direct-response frameworks.
 4. **Deterministic Multi-Ratio Renderer (`static-ads render`)** — Uses Satori + Resvg to output crisp `1080×1080`, `1080×1350`, and `1080×1920` PNGs with **Meta, Instagram, and TikTok safe zones** built into every layout.
-5. **Claude MCP Server (`static-ads-mcp`)** — Expose linting, matrix generation, and batch rendering directly inside Claude Code and Claude Desktop.
+5. **Photo-Backed Editorial & Stepped-UGC Compositor (`static-ads editorial`)** — Composite real product photography or AI-generated hero scenes with bundled `Playfair Display` editorial serif typography, native **stepped per-line UGC highlight bars** (`r=10..12px`), circular macro ingredient stacks, and dark luxury spotlight framing.
+6. **Claude MCP Server (`static-ads-mcp`)** — Expose linting, number-grounding verification, matrix generation, and both template & photo-backed rendering directly inside Claude Code and Claude Desktop.
 
 ---
 
@@ -94,6 +95,14 @@ Filter specific ratios or templates:
 npx static-ads render brief.yaml --ratios 1:1,4:5 --templates us-vs-them,social-proof,founder-note --out ./output
 ```
 
+### 6. Render Photo-Backed Editorial & Native UGC Ads (`v0.2.0`)
+
+Pair real studio/lifestyle product photos with 6 editorial skeletons (`ingredient-bed-hero`, `ingredient-stack`, `native-ugc-stepped`, `minimal-hand-editorial`, `watercolor-reverse-hook`, `dark-luxury-spotlight`):
+
+```bash
+npx static-ads editorial ad-spec.yaml --out ./output/hero-ugc.png
+```
+
 ---
 
 ## Use as a Claude MCP Server
@@ -117,6 +126,7 @@ Available MCP tools:
 - `verify_ad_numbers`
 - `generate_creative_matrix`
 - `render_static_ads`
+- `render_editorial_ad`
 
 ---
 
